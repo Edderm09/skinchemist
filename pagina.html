@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinchemist</title>
+
+<style>
+:root{
+  --bg:#ffffff;
+  --text:#111;
+  --muted:#666;
+  --line:#eee;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  background:white;
+  z-index:10;
+}
+
+nav a{
+  margin:0 10px;
+  text-decoration:none;
+  color:#000;
+}
+
+.btn{
+  padding:10px 18px;
+  border:none;
+  background:black;
+  color:white;
+  cursor:pointer;
+  border-radius:6px;
+  transition:.3s;
+}
+
+.btn:hover{
+  opacity:.8;
+}
+
+/* HERO */
+.hero{
+  height:100vh;
+  background:url('https://images.ctfassets.net/bcjr30vxh6td/nka13kTFlpjFvh9pDvZL1/7abf52fe4acf57beb16789beaf6748f3/what-are-peptides?fm=webp&w=3840') center/cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.overlay{
+  background:rgba(0,0,0,0.45);
+  color:white;
+  padding:50px;
+  border-radius:12px;
+  text-align:center;
+  animation:fade 1s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(20px)}
+  to{opacity:1}
+}
+
+/* SECCIONES */
+.section{
+  padding:60px 30px;
+}
+
+/* GRID */
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+/* TARJETAS */
+.card{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  transition:.3s;
+  cursor:pointer;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card img{
+  width:100%;
+  border-radius:10px;
+}
+
+/* CARRITO (OVERLAY) */
+#cart{
+  position:fixed;
+  right:-320px;
+  top:0;
+  width:300px;
+  height:100%;
+  background:white;
+  border-left:1px solid var(--line);
+  padding:20px;
+  transition:.3s;
+  z-index:20;
+}
+
+#cart.active{
+  right:0;
+}
+
+/* MODAL PRODUCTO */
+#modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:30;
+}
+
+.modal-content{
+  background:white;
+  padding:30px;
+  border-radius:12px;
+  max-width:400px;
+  text-align:center;
+}
+
+.modal-content img{
+  width:100%;
+  border-radius:10px;
+}
+
+/* SELECT */
+select{
+  padding:10px;
+  margin-bottom:20px;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  header{flex-direction:column}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>SKINCHEMIST</h2>
+<nav>
+<a href="#">Inicio</a>
+<a href="#catalogo">Catálogo</a>
+<a href="#about">Marca</a>
+<button class="btn" onclick="toggleCart()">Carrito</button>
+</nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+<div class="overlay">
+<h1>Perfection is a routine.</h1>
+<p>Precisión científica para una piel sin margen de error.</p>
+<button class="btn" onclick="scrollToCatalog()">Explorar productos</button>
+</div>
+</section>
+
+<!-- BENEFICIOS -->
+<section class="section">
+<h2>Beneficios</h2>
+<div class="products">
+<div class="card">Fórmulas avanzadas</div>
+<div class="card">Resultados visibles</div>
+<div class="card">Pureza clínica</div>
+<div class="card">Control total</div>
+</div>
+</section>
+
+<!-- CATÁLOGO -->
+<section id="catalogo" class="section">
+<h2>Catálogo</h2>
+
+<select onchange="filterProducts(this.value)">
+<option value="all">Todos</option>
+<option value="grasa">Grasa</option>
+<option value="seca">Seca</option>
+<option value="mixta">Mixta</option>
+</select>
+
+<div class="products" id="productList"></div>
+</section>
+
+<!-- SOBRE -->
+<section id="about" class="section">
+<h2>Sobre la marca</h2>
+<p>No es cuidado. Es precisión.</p>
+<p>Tu piel refleja lo que controlas.</p>
+<p>La perfección es disciplina.</p>
+</section>
+
+<!-- CARRITO -->
+<div id="cart">
+<h3>Carrito</h3>
+<button onclick="toggleCart()">Cerrar</button>
+<ul id="cartItems"></ul>
+<p>Total: $<span id="total">0</span></p>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+<div class="modal-content">
+<img id="modalImg">
+<h3 id="modalName"></h3>
+<p>Fórmula clínica de alta precisión. Diseñada para resultados visibles.</p>
+<button class="btn" onclick="addToCart(currentProduct)">Agregar</button>
+<button onclick="closeModal()">Cerrar</button>
+</div>
+</div>
+
+<script>
+
+const products = [
+{
+  name:"Multi-Peptide + Copper Peptides",
+  price:20,
+  type:"seca",
+  img:"https://cosmetis.com/media/catalog/product/c/t/ct206930-theordinary_multi-peptide_copper_peptides_serum_30ml_4.jpg"
+},
+{
+  name:"Ácido Azelaico 10%",
+  price:18,
+  type:"grasa",
+  img:"https://www.sephora.com.mx/on/demandware.static/-/Sites-masterCatalog_Sephora/es_MX/dw57a7d869/images/hi-res/boletos/ILSE%20VELASCO/The%20Ordinary/ACTUALIZACIONES/769915195682_1.jpg"
+},
+{
+  name:"Cafeína 5% + EGCG",
+  price:25,
+  type:"mixta",
+  img:"https://ss702.liverpool.com.mx/xl/1175051348.jpg"
+}
+];
+
+let cart=[];
+let currentProduct=null;
+
+/* MOSTRAR PRODUCTOS */
+function displayProducts(list){
+  const container=document.getElementById("productList");
+  container.innerHTML="";
+  
+  list.forEach((p,i)=>{
+    container.innerHTML+=`
+    <div class="card" onclick="openModal(${i})">
+      <img src="${p.img}">
+      <h3>${p.name}</h3>
+      <p>$${p.price}</p>
+    </div>`;
+  });
+}
+
+/* FILTRO */
+function filterProducts(type){
+  if(type==="all"){
+    displayProducts(products);
+  }else{
+    displayProducts(products.filter(p=>p.type===type));
+  }
+}
+
+/* CARRITO */
+function addToCart(i){
+  cart.push(products[i]);
+  updateCart();
+}
+
+function updateCart(){
+  const list=document.getElementById("cartItems");
+  list.innerHTML="";
+  let total=0;
+
+  cart.forEach(item=>{
+    list.innerHTML+=`<li>${item.name} - $${item.price}</li>`;
+    total+=item.price;
+  });
+
+  document.getElementById("total").innerText=total;
+}
+
+function toggleCart(){
+  document.getElementById("cart").classList.toggle("active");
+}
+
+/* MODAL */
+function openModal(i){
+  currentProduct=i;
+  document.getElementById("modal").style.display="flex";
+  document.getElementById("modalImg").src=products[i].img;
+  document.getElementById("modalName").innerText=products[i].name;
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+/* SCROLL */
+function scrollToCatalog(){
+  document.getElementById("catalogo").scrollIntoView({behavior:"smooth"});
+}
+
+displayProducts(products);
+
+</script>
+
+</body>
+</html>
